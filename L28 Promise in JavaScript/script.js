@@ -199,3 +199,75 @@
         console.log('The Promise is either resolved or rejected');
     })
 }
+
+
+{
+    
+const userDetails = {
+    country: "India",
+    state : {
+        name : "Assam",
+        district: "Kamrup Metro",
+        postOffice : {
+            code: "Khanapara",
+            pin: "781022",
+            area: {
+                street: "Jayanagar Road",
+                byLane: "2",
+                house: {
+                    number: "7"
+                }
+            }
+        }
+    }
+}
+
+const checkEmpty = (target) => {
+    if (target === null || target === undefined) {
+        return true
+    }
+    if (typeof target !== "object") {
+       return String(target).trim() === ""
+    }
+     return Object.values(target).some((val) => checkEmpty(val))
+}
+
+const getUserDetails = new Promise((resolve, reject) => {
+    setTimeout(() => {
+        if(checkEmpty(userDetails)) {
+            reject(new Error("User detail unavailable"))
+        } else {
+            resolve(userDetails)
+        }
+    }, 3000)
+})
+
+getUserDetails
+.then((user) => {
+    console.log(user);
+    return user.state
+})
+.then((state) => {
+    console.log(state);
+    return state.postOffice
+})
+.then((postOffice) => {
+    console.log(postOffice);
+    return postOffice.area
+})
+.then((area) => {
+    console.log(area);
+    return area.house
+})
+.then((house) => {
+    console.log(house);
+    return house.number
+})
+.then((number) => {
+    console.log(number);
+})
+.catch((err) => {
+    console.log(new Error(err.message));
+    
+})
+}
