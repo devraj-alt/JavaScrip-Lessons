@@ -52,6 +52,260 @@ Object Oriented Programming helps in
     console.log(uTwo.greet());
 }
 
+//Four core pillars of OOP:
+
+//1. Abstraction: is the concept of hiding the inner complex working of an object and exposing only the essential features to the user. Code is organized in a reusable form, which improves maintainability and readability. Data cannot be directly accessed.
+
+{
+    class CoffeeMachine {
+        #waterLevel = 500;
+        #coffeeLevel = 30;
+        #maxCapacity = 1000;
+        #maxCoffeeCapacity = 500;
+        #boilWater() {
+            console.log("Boiling water...");
+        }
+        #brewCoffee(beans) {
+            console.log(`Brewing ${beans} coffee...`);
+        }
+        
+        refillWater(ml) {
+            if(typeof ml !== "number" || Number.isNaN(ml) || ml <= 0) {
+                console.log("Enter a valid positive number for water.");
+                return;
+            }
+            if(this.#waterLevel + ml > this.#maxCapacity) {
+                console.log(`Tank overflow! Max capacity is ${this.#maxCapacity} ml.`);
+                return;
+            }
+            this.#waterLevel += ml;
+            return `Refilled ${ml} ml. Current level: ${this.#waterLevel} ml`
+        }
+
+        refillCoffee (gm) {
+            if(typeof gm !== "number" || Number.isNaN(gm) || gm <= 0) {
+                console.log("Enter a valid positive number for coffee");
+                return;
+            }
+            if(this.#coffeeLevel + gm > this.#maxCoffeeCapacity) {
+                console.log(`Tank overflow! Max capacity is ${this.#maxCoffeeCapacity} gm.`);
+                return;
+            }
+            this.#coffeeLevel += gm;
+            return `Refilled ${gm} gm. Current level: ${this.#coffeeLevel} gm`            
+        }
+
+        makeCoffee(beans = "Arabica") {
+            if(this.#waterLevel < 150) {
+                console.log("Not enough water. Please refill.");
+                return;
+            }
+            if(this.#coffeeLevel < 10) {
+                console.log("Not enough coffee. Please refill.");
+                return;
+            }
+            this.#boilWater();
+            this.#brewCoffee(beans);
+            this.#waterLevel -= 150
+            this.#coffeeLevel -= 10
+
+            return `Your ${beans} coffee is ready!`;
+        }
+
+        getWaterLevel() {
+            return `${this.#waterLevel} ml left`;
+        }
+
+        getCoffeeLevel() {
+            return `${this.#coffeeLevel} gm left`
+        }
+    }
+
+    const machine = new CoffeeMachine()
+    console.log(machine.makeCoffee("Espresso"));
+    console.log(machine.makeCoffee("Americano"));
+    console.log(machine.makeCoffee("Cappuccino"));
+    console.log(machine.makeCoffee("Latte"));
+    console.log(machine.refillWater(250));
+    console.log(machine.makeCoffee("Latte"));
+    console.log(machine.refillCoffee(600));
+    console.log(machine.getCoffeeLevel());
+    console.log(machine.refillCoffee(500));
+    console.log(machine.makeCoffee("Latte"));
+}
+
+//2. Encapsulation: hides the internal details of an object and exposes only the required functionality. It helps protect data and ensure controlled access to object properties.It can be achieved using closures, classes, and private fields (#).
+
+{
+    class Student {
+        #name; //a private field must be declared at the top level of the class body before assigning inside constructor so it stays locked inside Student and only way to read or update it is through setName() and getName()
+
+        constructor (name = "") {
+            this.#name = name;
+        }
+
+        setName(name) {
+            if (typeof name !== "string" || name.trim() === "") {
+                console.log("Please provide a valid name.");
+                return;
+            }
+            this.#name = name;
+        }
+
+        getName() {
+            return this.#name;
+        }
+    }
+
+    const student = new Student()
+    student.setName("Devraj")
+    student.setName(123)
+    student.setName("  ")
+
+    console.log(student.getName());
+}
+
+//Inheritance: allows a child class (subclass) to reuse properties and methods from parent class(superclass), while adding or customizing behavior specific to the child class.
+
+{
+    class Person { //Person just holds name and city
+        constructor (name, city) {
+            this.name = name;
+            this.city = city;
+        }
+
+        introduce () { //and a basic introduce method()
+            return `Hi, I'm ${this.name} from ${this.city}.`
+        }
+    }
+
+    const perOne = new Person("Devraj", "Guwahati")
+    console.log(perOne.introduce());
+
+    class Developer extends Person { // extends links child class to a parent class so the child can inherit properties and methods from the parent. So when a method isn't found on Child class, JavaScript looks up on Parent class. It marks Child as a derived constructor. It does not create its own this but waits for Parent to create and set up this when super() runs.
+        constructor(name, city, stack) { // Child's constructor is "derived constructor".
+            super(name, city) // super keyword in a Child class points to the Parent class. It call the parent's constructor to set up the Parent's properties first. It triggers the Parent class to setup this for Child class.
+            this.stack = stack // this is ready to be used now.
+        }
+
+        introduce() {
+            return `${super.introduce()} I work with ${this.stack}.` //super.introduce() inside a method calls method from the Parent class.
+        }
+    }
+
+    //Rest Parameters:
+
+        {
+            class Senior {
+                constructor (name, job) {
+                    this.name = name;
+                    this.job = job;
+                }
+
+                introduction() {
+                    return `Hi, I'm ${this.name}, ${this.job}.`
+                }
+            }
+
+            class Junior extends Senior {
+                constructor (name, job, ...skills) {
+                    super(name, job);
+                    this.skills = skills
+                }
+
+                showSkills() {
+                    return `${super.introduction()} knows: ${this.skills.join(", ")}`
+                }
+            }
+
+            const dev = new Junior("Devraj", "SDE", "HTML", "CSS", "JS", "React", "TypeScript", "Redux Tool Kit")
+
+            console.log(dev.showSkills());
+
+            {
+                //Override Parent class method in Child class.
+
+                class Mario {
+                    constructor (name, player, cloth) {
+                        this.name = name
+                        this.player = player;
+                        this.cloth = cloth
+                    }
+
+                    play () {
+                        return `Name: ${this.name}, Player: ${this.player}, Cloth: ${this.cloth}`
+                    }
+                }
+
+                const player1 = new Mario("Mario", "Player One", "Red")
+                console.log(player1.play());
+
+                class Luigi extends Mario {
+                    constructor (name,player, cloth, power) {
+                        super(name, player, cloth)
+                        this.power = power
+                    }
+
+                    play () {
+                        return `${super.play()}, Power: ${this.power}`
+                    }
+                }
+
+                const player2 = new Luigi("Luigi", "Player Two", "Green", "Fast Runner")
+                console.log(player2.play());
+            }
+        }
+
+    const dev = new Developer("Devraj", "Guwahati", "HTML, CSS, JS" )
+    console.log(dev.introduce());
+}
+
+//Polymorphism: is the ability of the same method or function to perform different actions depending on the object calling it or the arguments passed to it.
+
+{
+    class Payment {
+        constructor(amount) {
+            this.amount = amount
+        }
+
+        pay() {
+            return `Paid ₹${this.amount}`
+        }
+    }
+
+    class UpiPayment extends Payment {
+        constructor(amount, upiId) {
+            super(amount);
+            this.upiId = upiId
+        }
+
+        pay() {
+            return `Paid ₹${this.amount} via UPI:${this.upiId}`
+        }
+    }
+
+    class CardPayment extends Payment {
+        constructor (amount, last4) {
+            super(amount)
+            this.last4 = last4
+        }
+
+        pay() {
+            return `Paid ₹${this.amount} using Card ending in ${this.last4}`
+        }
+    }
+
+    const checkout = (paymentMethod) => {
+        console.log(paymentMethod.pay());
+    }
+
+    const upi = new UpiPayment(1050, "devraj@kotak")
+    const card = new CardPayment(3050, "4821")
+
+    checkout(upi)
+    checkout(card)
+}
+
 {
     class BankAccount {
         constructor(accHolderName, balance = 0) {
@@ -111,4 +365,21 @@ Object Oriented Programming helps in
     tabitha.withdraw(1000)
     tabitha.deposit(35000)
     tabitha.withdraw(5050)
+}
+
+{
+    class User {
+        constructor (name) {
+            this.name = name
+        }
+    }
+
+    class Admin extends User {
+        constructor (name, role) {
+            // super(name);
+            this.role = role
+        }
+    }
+
+    const 
 }
